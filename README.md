@@ -45,7 +45,7 @@ For more details on the project, see the [ImageJ wiki](https://imagej.net/).
 ## Build and run this checkout
 
 Install [mise](https://mise.jdx.dev/getting-started.html), then run these
-commands from the repository root. mise installs Elide 1.7.0-rc.1, including
+commands from the repository root. mise installs Elide 1.7.0, including
 its Java toolchain. Elide resolves the SciJava libraries using the committed
 dependency lock.
 
@@ -53,8 +53,9 @@ dependency lock.
 mise trust
 mise install
 mise exec -- elide install --frozen
+mise exec -- elide check --only types src/main/java
 mise exec -- elide build
-mise exec -- elide test --reporter=junit
+mise exec -- elide test --coverage --report html,junit,lcov --report-dir .dev/reports/ci
 ```
 
 The build produces the ImageJ2 library, sources and Javadoc JARs, plus a
@@ -175,3 +176,8 @@ For a list of known issues, see the
 
 Please report any bugs by following the
 [instructions online](https://imagej.net/discuss/bugs).
+
+### Local checks
+
+After `mise install`, run `mise exec -- hk install --mise` to enable the optional pre-commit hook.
+It formats staged source files and runs `elide check --only types src/main/java`.
