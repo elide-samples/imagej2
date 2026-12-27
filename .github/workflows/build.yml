@@ -17,16 +17,43 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        with:
+          working_directory: ${{ runner.temp }}
+          install: false
+          cache: false
+      - name: Read Elide version from mise
+        id: tools
+        run: |
+          python3 -c 'import tomllib; print("version=" + tomllib.load(open("mise.toml", "rb"))["tools"]["github:elide-dev/elide"]["version"])' >> "$GITHUB_OUTPUT"
+      - name: Set up Elide
+        id: elide
+        uses: elide-dev/setup-elide@885b57daa9d688d3b7bad0f42c816d45f3135f98 # v5.0.0
+        with:
+          version: ${{ steps.tools.outputs.version }}
+          channel: release
+          installer: v2
+          verify: 'true'
+      - name: Install Elide components
+        run: elide setup jvm hotspot
+      - name: Register the installed Elide runtime with mise
+        env:
+          ELIDE_VERSION: ${{ steps.tools.outputs.version }}
+          ELIDE_BIN: ${{ steps.elide.outputs.path }}
+        working-directory: ${{ runner.temp }}
+        run: mise link "github:elide-dev/elide@$ELIDE_VERSION" "$(dirname "$(dirname "$ELIDE_BIN")")"
+
       - name: Install locked dependencies
         run: mise exec -- elide install --frozen
+      - name: Check Java sources
+        run: mise exec -- elide check --only types src/main/java
       - name: Build ImageJ2
         run: mise exec -- elide build
       - name: Run the JVM tests
-        run: mise exec -- elide test --reporter=junit
+        run: mise exec -- elide test --coverage --report html,junit,lcov --report-dir .dev/reports/ci
       - name: Launch the packaged application
         run: |
           version=$(mise exec -- elide project export | jq -r .version)
-          output=$(mise exec -- .dev/artifacts/install/ImageJ2/bin/ImageJ2 --headless --run bin/version.js)
+          output=$(JAVA_OPTS=-Djava.awt.headless=true mise exec -- .dev/artifacts/install/ImageJ2/bin/ImageJ2 --headless --run bin/version.js)
           echo "$output"
           grep -F "ImageJ2 $version/1." <<< "$output"
       - name: Build and launch the single-JAR distribution
@@ -52,7 +79,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: junit
-          path: .dev/reports/tests/
+          name: test-and-coverage
+          path: .dev/reports/ci/
           include-hidden-files: true
           if-no-files-found: warn
