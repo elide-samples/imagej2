@@ -45,7 +45,7 @@ For more details on the project, see the [ImageJ wiki](https://imagej.net/).
 ## Build and run this checkout
 
 Install [mise](https://mise.jdx.dev/getting-started.html), then run these
-commands from the repository root. mise installs Elide 1.7.0, including
+commands from the repository root. mise installs Elide 1.7.0-rc.4, including
 its Java toolchain. Elide resolves the SciJava libraries using the committed
 dependency lock.
 

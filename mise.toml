@@ -2,7 +2,7 @@
 hk = "2"
 
 [tools."github:elide-dev/elide"]
-version = "1.7.0"
+version = "1.7.0-rc.4"
 bin_path = "bin"
 
 [tools."github:elide-dev/elide".platforms]
