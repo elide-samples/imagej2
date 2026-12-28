@@ -1,7 +1,7 @@
 amends "elide:project.pkl"
 
-import "elide:Dependencies.pkl" as deps
-import "elide:Jvm.pkl" as Jvm
+import "elide:dependencies.pkl" as deps
+import "elide:jvm.pkl" as Jvm
 
 name = "imagej"
 version = "2.18.1-SNAPSHOT"
@@ -32,8 +32,8 @@ dependencyResolution {
     repositories {
       ["scijava.public"] = "https://maven.scijava.org/content/groups/public"
       // The SciJava mirror omits the checksum files for BeanShell 2.1.1.
-      ["invesdwin"] {
-        url = "https://invesdwin.de/repo/invesdwin-oss-remote"
+      ["invesdwin"] = (Jvm.repository("https://invesdwin.de/repo/invesdwin-oss-remote")) {
+        name = "invesdwin"
         groups { "org.apache-extras.beanshell" }
       }
     }
@@ -84,7 +84,7 @@ dependencies {
 }
 
 artifacts {
-  ["imagej"] = new Jvm.Jar {
+  ["imagej"] = (Jvm.jar()) {
     name = "imagej-\(version)"
     manifest {
       ["Automatic-Module-Name"] = "net.imagej.imagej2"
@@ -92,9 +92,9 @@ artifacts {
     }
     resources { "LICENSE.txt"; "NOTICE.txt" }
   }
-  ["sources"] = new Jvm.SourceJar {}
-  ["javadoc"] = new Jvm.JavadocJar {}
-  ["ImageJ2"] = new Jvm.JvmApplication {
+  ["sources"] = Jvm.sourceJar()
+  ["javadoc"] = Jvm.javadocJar()
+  ["ImageJ2"] = (Jvm.application()) {
     from { "imagej" }
     options { archives { "zip" } }
     contents { "WELCOME.md"; "LICENSE.txt"; "NOTICE.txt" }
